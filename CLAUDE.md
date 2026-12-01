@@ -103,6 +103,7 @@ Reglas profundas bajo demanda — skills en `~/.claude/skills/` (cargan solo al 
 - **Symfony UX:** Turbo, Live Components, Twig Components y demás paquetes `symfony/ux-*` solo si el proyecto ya los tiene en `composer.json`; si no, resolver con lo que ya usa (Stimulus, JS vanilla) o proponer el paquete y esperar acuerdo antes de instalarlo — aunque un skill de UX se active por el pedido
 - **API:** si el proyecto expone API, preferir API Platform o controladores con `Serializer` + DTOs explícitos sobre exponer entidades Doctrine directamente
 - **Automatización (headless):** `claude -p "..." --allowedTools "Edit,Bash(git commit *)"` para CI/cron; `--permission-mode auto` para runs desatendidos
+- **Docs por versión (context7):** para datos que dependen de la versión de Symfony/Doctrine/PHPUnit/Twig (si un atributo, método o clase existe, cuándo se deprecó), verifica con context7 pasando la versión que usa el proyecto (`composer show`), en vez de responder de memoria. No hace falta para lógica propia, refactors ni depuración
 - **LSP (recomendado):** plugin `php-lsp` (Intelephense) — `claude plugin install php-lsp` — da code intelligence real sobre `.php` (goToDefinition, findReferences, hover); requiere `npm install -g intelephense` aparte
 
 ---
