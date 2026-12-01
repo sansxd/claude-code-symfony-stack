@@ -22,7 +22,7 @@ Confirma también el motor y su versión (`SELECT VERSION();`): `EXPLAIN ANALYZE
 | Tema | ORM 2.x | ORM 3.x |
 |---|---|---|
 | `EntityManager::transactional()` | deprecado desde 2.10 | usa `wrapInTransaction()` |
-| `Paginator` | vigente | deprecado desde 3.7 a favor de `OffsetPaginator` (`Window` + `WindowPage`) |
+| `Paginator` | vigente | vigente en 3.0-3.6; **deprecado desde 3.7** a favor de `OffsetPaginator` (`Window` + `WindowPage`) |
 | `PARTIAL` en DQL | permitido | no existe en 3.0-3.1; vuelve en 3.2 **solo con hidratación de arrays** |
 | `getPartialReference()` | existe | eliminado |
 
@@ -54,7 +54,10 @@ $qb = $this->createQueryBuilder('o')
 
 ## Paginación
 
-- Con un `JOIN` a colección (to-many), el `LIMIT` de la BD corta filas, no entidades: usa el paginador de Doctrine con `fetchJoinCollection: true` (hace una consulta de conteo, una de ids y una `WHERE IN`).
+- Con un `JOIN` a colección (to-many), el `LIMIT` de la BD corta filas, no entidades: nunca `setMaxResults` directo. El paginador de Doctrine lo resuelve con una consulta de conteo, una de ids de la página y una `WHERE IN`. **Qué clase usar depende de la versión de `doctrine/orm`** (confírmala con `composer show doctrine/orm`):
+  - **ORM 2.x y 3.0-3.6:** `Doctrine\ORM\Tools\Pagination\Paginator` con `fetchJoinCollection: true`. Es la API vigente; `OffsetPaginator` no existe en estas versiones, no la uses.
+  - **ORM ≥ 3.7:** `Paginator` está deprecado; usa `OffsetPaginator`. El desplazamiento y el máximo se pasan juntos como un `Window` a `paginate()`, que devuelve un `WindowPage` inmutable e iterable, y `getTotalCount()` da solo el total sin traer filas. Antes de escribir el código, confirma la firma exacta en la documentación de la versión instalada.
+  - En un proyecto que ya usa `Paginator` en ORM 2.x, déjalo: no lo migres.
 - Si el `JOIN` es solo to-one, `fetchJoinCollection: false` o la pista `HINT_ENABLE_DISTINCT` evitan el `DISTINCT` y cuestan menos.
 - El conteo con agregaciones en la query puede dar resultados erróneos con `fetchJoinCollection: true`; revísalo con datos reales.
 - Para colecciones enormes prefiere paginación por cursor (`WHERE id > :last ORDER BY id LIMIT n`) sobre `OFFSET` profundo.

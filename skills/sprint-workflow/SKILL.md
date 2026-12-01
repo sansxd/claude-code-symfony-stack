@@ -23,6 +23,7 @@ Este skill aplica solo a tareas complejas (criterio en la regla 1 de `~/CLAUDE.m
 - **Feature de frontend:** `frontend-expert` + `adversarial` (paralelo) → `writing-plans` → `parallel-executor` → `validate` → commit (evidencia visual la entrega `frontend-expert` mismo)
 - **Feature fullstack:** `frontend-expert` + `backend-expert` + `adversarial` (todos en paralelo, sin overlap de archivos) → `writing-plans` → `parallel-executor` → `validate` → commit
 - **Entidad Doctrine + migración:** `doctrine-expert` (entidad + migración) + `adversarial` (diseño, en paralelo) → `writing-plans` → `parallel-executor` → `validate`
+- **TDD en sprint (cualquier tarea con tests):** `test-writer` (test en rojo, comiteado y con el fallo verificado) → implementador de dominio (`backend-expert` / `doctrine-expert` / `drafter`) lo pone en verde → `adversarial` → `validate`. El brief del `architect` debe traer el contrato público (clase, firma, casos borde)
 - **Depurar test que falla (no obvio):** `adversarial` (diagnóstico de solo lectura) + `adversarial` (hipótesis ciega, en paralelo) → `validate` sobre el fix
 - **Archivo sin dueño exacto (script, DTO puro):** `drafter` (TDD) → `adversarial` → `validate`
 
@@ -35,8 +36,8 @@ Oleada 1 (paralelo — N agentes adversarial en modo solo lectura):
     leer los N archivos → reporte de auditoría por archivo
     (listo para producción / necesita fix / necesita rediseño + conflictos de archivo)
 
-Oleada 2 (paralelo — N agentes drafter/backend-expert/doctrine-expert/frontend-expert):
-    tests en rojo para los N simultáneamente (un archivo de test cada uno)
+Oleada 2 (paralelo — N agentes test-writer):
+    tests en rojo para los N simultáneamente (un archivo de test cada uno, comiteados antes de implementar)
 
 Oleada 3 (paralelo — N agentes del mismo grupo):
     implementar/corregir cada uno independientemente (solo archivos sin conflicto)

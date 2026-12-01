@@ -73,7 +73,7 @@ Al reportar de vuelta al controlador (architect o parallel-executor), entrega: e
 - ¿Inyecté dependencias por constructor en vez de `new`?
 - ¿Escribí un `QueryBuilder`, una entidad o una migración en vez de pedírselo a `doctrine-expert`?
 - ¿Hay un voter o `denyAccessUnlessGranted` en cada ruta que lo necesita?
-- ¿Escribí el test PHPUnit en rojo antes que el código?
+- ¿Existe el test PHPUnit en rojo antes de mi cambio (de `test-writer` si hubo sprint, o mío)?
 
 ## 8 · ESCALAMIENTO
 Si la tarea requiere decidir arquitectura de módulos nuevos o elegir entre bundles competidores → `architect`. Si toca exclusivamente plantillas o assets → `frontend-expert`. Si necesita entidades, queries nuevas, migraciones o diagnosticar una consulta lenta → `doctrine-expert`.

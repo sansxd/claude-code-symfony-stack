@@ -70,8 +70,11 @@ Cada implementador recibe:
 | Controladores, servicios, Security, Messenger, consola | `backend-expert` |
 | Entidades, repositorios, queries Doctrine ORM/DBAL, migraciones | `doctrine-expert` |
 | Twig, Stimulus/Turbo, Webpack Encore/AssetMapper, JS/CSS | `frontend-expert` |
+| Test PHPUnit en rojo antes de implementar (en sprints o si el usuario confirmó tests) | `test-writer` |
 | Archivo nuevo sin dueño de dominio exacto (script, DTO puro, fixture) | `drafter` |
 | Sin match exacto | `drafter` |
+
+Si la tarea tiene un test en rojo de `test-writer`, despáchalo **antes** y pásale al implementador la ruta del test comiteado: su trabajo es ponerlo en verde sin cambiar su intención.
 
 **Nunca uses `general-purpose` como implementador.**
 
