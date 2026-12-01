@@ -32,7 +32,7 @@ Hooks activos: `post-edit.sh` (php-cs-fixer solo en archivos nuevos o que ya cum
    Ejemplos directos (sin agentes): guard anti-multiclic en un modal (1 Twig), corregir una query en un repositorio, cambiar un texto o clase CSS, explicar código. Antes de codear un fix chico, busca si el proyecto ya resuelve el mismo problema en otro lado y reutilízalo. Ante la duda entre dos niveles, elige el menor y escala si aparece complejidad.
 2. **En sprints: Superpowers + parallel-executor.** Tras `superpowers:writing-plans`, invocar inmediatamente el skill `parallel-executor` — nunca `superpowers:subagent-driven-development` (fuerza despacho secuencial). Usa task-briefs + ledger de progreso + paquete de revisión.
 3. **Commits chicos por unidad verificable.** Cada unidad terminada (test en verde + `validate` ok) es un commit propio, en orden; el mensaje dice *por qué*, *qué cambió* y *cómo se probó*. Nunca commits con tests en rojo ni "wip". Al terminar la tarea: `git push --set-upstream origin <branch>` automático **solo si la rama actual matchea `feature/*`** — el `--set-upstream` deja la rama local trackeando `origin/<branch>` para que los push/pull siguientes no necesiten especificar remoto/rama. En `main`/`master` (o cualquier rama que no sea `feature/*`) nunca se pushea automático — se avisa y se espera confirmación explícita. Si falla el hook de pre-push: `php-cs-fixer fix` + `phpstan analyse`, re-stage, commit de corrección, reintentar. Nunca `--no-verify`.
-4. **TDD.** Red → Green → Refactor con PHPUnit. Test en rojo escrito ANTES que la implementación — salvo excepción explícita del punto siguiente.
+4. **TDD.** Red → Green → Refactor con PHPUnit. Test en rojo escrito ANTES que la implementación — salvo excepción explícita del punto siguiente. En sprints el test en rojo lo escribe y comitea `test-writer` antes de que entre el implementador; en fixes chicos lo escribe el propio implementador.
 4b. **Preguntar una sola vez por tarea si se requieren tests.** Al inicio de una tarea, si no es obvio que necesita test nuevo (arreglo pequeño), preguntar una vez si la tarea lo requiere. Una vez que el usuario confirma que sí, todas las creaciones/modificaciones/ediciones de archivos de test PHPUnit (`tests/**/*Test.php`) dentro de esa misma tarea se aceptan sin volver a preguntar — no repetir la pregunta por cada archivo de test.
 5. **Entorno local.** `symfony serve -d` como opción por defecto; `docker compose up --build` si el proyecto define `compose.yaml`. Nunca `php -S` en producción ni como sustituto silencioso del entorno del equipo.
 6. **Disciplina de shell.** Todo comando Bash visible termina en ≤10 min o usa límites de salida. Procesos largos van a background — nunca esperados en sesión. Mata procesos huérfanos de inmediato.
@@ -47,13 +47,14 @@ Hooks activos: `post-edit.sh` (php-cs-fixer solo en archivos nuevos o que ya cum
 
 ---
 
-## RUTEO DE AGENTES (7 expertos)
+## RUTEO DE AGENTES (8 expertos)
 
 | Patrón de tarea | Agente | Modelo |
 |---|---|---|
 | Descomposición, ruteo de tareas, diseño de sistema | `architect` | opus |
 | Controladores, servicios, Security, Messenger, Forms/Validator, consola Symfony | `backend-expert` | sonnet |
 | Entidades, repositorios, queries Doctrine ORM/DBAL, migraciones, rendimiento de consultas | `doctrine-expert` | sonnet |
+| Test PHPUnit en rojo antes de implementar (sprints, o cuando se confirmó que la tarea requiere tests) | `test-writer` | sonnet |
 | Plantillas Twig, Symfony UX (Stimulus/Turbo), Webpack Encore/AssetMapper, JS vanilla, CSS | `frontend-expert` | sonnet |
 | Ataques de diseño + diffs, escaneo OWASP, diagnóstico de solo lectura | `adversarial` | opus |
 | Gate type/lint/format/test antes de commit | `validate` | haiku |

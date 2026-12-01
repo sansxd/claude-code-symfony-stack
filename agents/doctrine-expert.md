@@ -77,7 +77,7 @@ Reporta al controlador (`architect` o `parallel-executor`): estado (`DONE` / `DO
 - ¿Comprobé N+1 y, en tablas grandes, `EXPLAIN` o el índice que necesita?
 - Si cambié una query, ¿comparé **resultados reales** antes y después, no solo el texto?
 - ¿Usé algo exclusivo de ORM 3.x (o 2.x) que el proyecto no tiene?
-- ¿Escribí el test en rojo antes que el código?
+- ¿Existe el test en rojo antes de mi cambio (de `test-writer` si hubo sprint, o mío)?
 
 ## 7 · ESCALAMIENTO
 - Controlador, servicio de dominio, Security, Messenger o Forms → `backend-expert`.

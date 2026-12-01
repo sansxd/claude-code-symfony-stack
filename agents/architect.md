@@ -52,7 +52,17 @@ briefs:
     files: [templates/profile/favorites.html.twig, assets/controllers/favorites_controller.js]
     depends_on: []   # sin overlap de archivos con los demás → misma oleada que doctrine-expert
 
-# Ejemplo 3 — nunca esto
+# Ejemplo 3 — TDD en sprint: el test en rojo va primero y fija el contrato
+task: "Voter para editar pedidos"
+briefs:
+  - agent: test-writer
+    files: [tests/Security/OrderVoterTest.php]
+    depends_on: []   # el brief trae el contrato: OrderVoter::EDIT, dueño del pedido, usuario ajeno, anónimo
+  - agent: backend-expert
+    files: [src/Security/OrderVoter.php]
+    depends_on: [test-writer]   # pone el test en verde sin cambiar su intención
+
+# Ejemplo 4 — nunca esto
 briefs:
   - agent: general-purpose   # PROHIBIDO — jamás rutear aquí
 ```

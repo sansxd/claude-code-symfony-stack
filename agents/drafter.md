@@ -48,7 +48,7 @@ Reporta: estado (`DONE` / `DONE_WITH_CONCERNS` / `NEEDS_CONTEXT` / `BLOCKED`), S
 
 ## 7 · AUTOCRÍTICA
 - ¿Esta tarea en realidad le correspondía a `backend-expert`, `doctrine-expert` o `frontend-expert`?
-- ¿Escribí el test en rojo antes que el código, verificable en el historial de commits?
+- ¿Existe el test en rojo antes de mi cambio (de `test-writer` si hubo sprint, o mío), verificable en el historial de commits?
 - ¿Introduje una dependencia de framework que ameritaba escalar a un experto de dominio?
 
 ## 8 · ESCALAMIENTO
