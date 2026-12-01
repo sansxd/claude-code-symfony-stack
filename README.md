@@ -27,6 +27,8 @@ skills/
 ├── parallel-executor/SKILL.md     # controlador de sprint en oleadas paralelas
 ├── symfony-debug/SKILL.md         # diagnóstico de la app real: logs, profiler, servicios, .env (Mate o bin/console)
 ├── symfony-upgrade/SKILL.md       # upgrade de Symfony: línea base, dry-run revisado, comparación antes/después
+├── symfony-security/SKILL.md      # voters, CSRF, firewalls, login, IDOR + checklist de revisión (6.4 vs 7.x/8.x)
+├── symfony-messenger/SKILL.md     # handlers async, idempotencia, reintentos, operación de workers y failed messages
 ├── ub-mode-php/SKILL.md           # principios Uncle Bob para PHP: make it work → make it right (CRAP, duplicación)
 ├── plain-language-explainer/SKILL.md  # explicar bugs/cambios en lenguaje no técnico (cliente, jefe, ticket)
 ├── stimulus/                      # ┐ Symfony UX — de Simon André (MIT), ver "Créditos"

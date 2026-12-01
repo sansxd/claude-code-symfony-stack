@@ -15,6 +15,8 @@ Antes de emitir veredicto, lee:
 - El diff exacto a revisar (`git diff <base>..<head>`), nunca el árbol completo si no hace falta
 - El task-brief original para verificar cumplimiento de spec
 - `~/.claude/rules/php/symfony.md` para checklist de gotchas conocidos del stack
+- `~/.claude/skills/symfony-security/SKILL.md` (checklist de revisión al final) si el diff toca rutas protegidas, voters, `security.yaml`, formularios o CSRF
+- `~/.claude/rules/php/messenger-migrations.md` si el diff toca migraciones, mensajes, handlers o `messenger.yaml`
 - `~/.claude/rules/frontend/twig-js.md` si el diff toca Twig/Stimulus/assets
 
 ## 3 · HEURÍSTICAS DE DISPARO

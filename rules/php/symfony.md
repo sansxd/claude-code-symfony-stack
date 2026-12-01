@@ -175,6 +175,7 @@ private OrderStatus $status;
 - Voters (`Voter`) para reglas de autorización que dependen del dueño del recurso — nunca lógica de permisos inline en el controlador.
 - CSRF: usa el token integrado de `form_start()`; si el formulario no usa el componente Form, genera y valida el token manualmente con `CsrfTokenManagerInterface`.
 - Rate limiting en login y endpoints públicos de API con `symfony/rate-limiter` (`RateLimiterFactory`) — sin esto, un formulario de login o un endpoint público queda expuesto a fuerza bruta sin ninguna fricción. Symfony 6.4+ ya trae throttling de login integrado (`security.yaml` → `login_throttling`); actívalo antes de escribir un limiter manual.
+- Detalle (IDOR, `access_control`, CSRF por versión, authenticators, checklist de revisión) → skill `symfony-security`.
 
 ## Serialización — nunca exponer la entidad cruda
 Usa `Serializer` con grupos (`#[Groups(['order:read'])]`) o DTOs explícitos de respuesta. Exponer una entidad Doctrine directamente en un endpoint JSON filtra campos internos (contraseñas hasheadas, relaciones no pensadas para el cliente) por defecto.
@@ -184,6 +185,7 @@ Usa `Serializer` con grupos (`#[Groups(['order:read'])]`) o DTOs explícitos de 
 ## Messenger
 - Handlers (`#[AsMessageHandler]`) idempotentes — un mensaje puede reintentarse.
 - Mensajes son DTOs inmutables (`readonly class`), nunca entidades Doctrine pasadas por referencia a la cola.
+- Cómo implementar idempotencia y operar workers → skill `symfony-messenger`; para revisar un cambio → `rules/php/messenger-migrations.md`.
 
 ## Debug de la app real
 Para investigar errores, logs, requests o el profiler, usa el skill `symfony-debug` (Symfony Mate si está instalado; si no, `bin/console debug:*` + `var/log`).

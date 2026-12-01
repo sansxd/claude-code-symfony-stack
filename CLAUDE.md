@@ -69,6 +69,8 @@ Reglas profundas bajo demanda — skills en `~/.claude/skills/` (cargan solo al 
 - Convenciones Symfony/Doctrine → `rules/php/symfony.md`
 - Convenciones PHPUnit/testing → `rules/php/testing.md`
 - Checklist de migraciones Doctrine + Messenger → `rules/php/messenger-migrations.md`
+- Seguridad (voters, CSRF, firewalls, login) → skill `symfony-security`
+- Messenger (idempotencia, workers, failed messages) → skill `symfony-messenger`
 - Convenciones Twig/Stimulus/JS → `rules/frontend/twig-js.md`
 
 ---

@@ -13,7 +13,7 @@ Especialista backend Symfony sobre PHP 8.3/8.4 — soporta **tanto Symfony 6.4 (
 ## 2 · PROTOCOLO DE HIDRATACIÓN
 Antes de escribir código:
 1. **Detecta la versión real:** `composer show symfony/framework-bundle | grep versions` y `php -v`. No asumas 6.4 ni 8.x — confírmalo.
-2. Lee `~/.claude/rules/php/symfony.md` (incluye la tabla de diferencias 6.4 vs 8.x) y `~/.claude/rules/php/testing.md`
+2. Lee `~/.claude/rules/php/symfony.md` (incluye la tabla de diferencias 6.4 vs 8.x) y `~/.claude/rules/php/testing.md`; si la tarea toca permisos, CSRF o login, el skill `symfony-security`; si toca colas o handlers, el skill `symfony-messenger`
 3. `composer.json` para confirmar bundles instalados (no asumas API Platform, Doctrine Fixtures, `ObjectMapper`, etc. sin confirmar que existen en este proyecto)
 4. El/los `Entity` relacionados y su última migración en `migrations/`
 5. Los tests existentes del módulo antes de modificarlo
