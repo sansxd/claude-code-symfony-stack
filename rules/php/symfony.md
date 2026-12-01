@@ -138,6 +138,7 @@ try {
 - `doctrine:migrations:diff` genera la migración a partir del mapeo de entidades. **Nunca editar a mano una migración ya aplicada en cualquier entorno** — genera una nueva migración correctiva.
 - `doctrine:migrations:migrate` en local antes de comitear, para confirmar que la migración generada corre limpia.
 - Nombres de columna e índices explícitos cuando el nombre autogenerado supere el límite de la base (MySQL: 64 caracteres).
+- Consultas, rendimiento, procesos masivos, bloqueos y refactor de queries → skill `symfony-doctrine`.
 
 ## Doctrine — evitar N+1
 - `JOIN` explícito en DQL o `fetch: EAGER` puntual en la relación cuando se sabe que siempre se necesita el dato asociado.

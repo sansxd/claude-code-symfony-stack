@@ -67,7 +67,8 @@ Cada implementador recibe:
 
 | Tipo de tarea | subagent_type |
 |---|---|
-| Controladores, servicios, Doctrine ORM/DBAL, Security, Messenger, consola | `backend-expert` |
+| Controladores, servicios, Security, Messenger, consola | `backend-expert` |
+| Entidades, repositorios, queries Doctrine ORM/DBAL, migraciones | `doctrine-expert` |
 | Twig, Stimulus/Turbo, Webpack Encore/AssetMapper, JS/CSS | `frontend-expert` |
 | Archivo nuevo sin dueño de dominio exacto (script, DTO puro, fixture) | `drafter` |
 | Sin match exacto | `drafter` |
