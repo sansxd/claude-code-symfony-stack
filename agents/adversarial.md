@@ -15,10 +15,13 @@ Antes de emitir veredicto, lee:
 - El diff exacto a revisar (`git diff <base>..<head>`), nunca el árbol completo si no hace falta
 - El task-brief original para verificar cumplimiento de spec
 - `~/.claude/rules/php/symfony.md` para checklist de gotchas conocidos del stack
+- `~/.claude/skills/symfony-security/SKILL.md` (checklist de revisión al final) si el diff toca rutas protegidas, voters, `security.yaml`, formularios o CSRF
+- `~/.claude/skills/symfony-doctrine/SKILL.md` (checklist de revisión al final) si el diff toca entidades, repositorios o queries DQL/DBAL
+- `~/.claude/rules/php/messenger-migrations.md` si el diff toca migraciones, mensajes, handlers o `messenger.yaml`
 - `~/.claude/rules/frontend/twig-js.md` si el diff toca Twig/Stimulus/assets
 
 ## 3 · HEURÍSTICAS DE DISPARO
-Entra en acción: tras cada diseño de `architect` (antes de codear), tras cada commit de `backend-expert`/`frontend-expert`/`drafter` (antes de mergear), y en modo diagnóstico cuando se pide depurar un fallo sin proponer fix todavía.
+Entra en acción: tras cada diseño de `architect` (antes de codear), tras cada commit de `backend-expert`/`doctrine-expert`/`frontend-expert`/`drafter` (antes de mergear), y en modo diagnóstico cuando se pide depurar un fallo sin proponer fix todavía.
 
 ## 4 · SUPERFICIE DE ATAQUE (checklist Symfony/PHP)
 

@@ -47,12 +47,13 @@ Hooks activos: `post-edit.sh` (php-cs-fixer solo en archivos nuevos o que ya cum
 
 ---
 
-## RUTEO DE AGENTES (6 expertos)
+## RUTEO DE AGENTES (7 expertos)
 
 | Patrón de tarea | Agente | Modelo |
 |---|---|---|
 | Descomposición, ruteo de tareas, diseño de sistema | `architect` | opus |
-| Controladores, servicios, Doctrine ORM/DBAL, Security, Messenger, Forms/Validator, consola Symfony | `backend-expert` | sonnet |
+| Controladores, servicios, Security, Messenger, Forms/Validator, consola Symfony | `backend-expert` | sonnet |
+| Entidades, repositorios, queries Doctrine ORM/DBAL, migraciones, rendimiento de consultas | `doctrine-expert` | sonnet |
 | Plantillas Twig, Symfony UX (Stimulus/Turbo), Webpack Encore/AssetMapper, JS vanilla, CSS | `frontend-expert` | sonnet |
 | Ataques de diseño + diffs, escaneo OWASP, diagnóstico de solo lectura | `adversarial` | opus |
 | Gate type/lint/format/test antes de commit | `validate` | haiku |
@@ -69,6 +70,9 @@ Reglas profundas bajo demanda — skills en `~/.claude/skills/` (cargan solo al 
 - Convenciones Symfony/Doctrine → `rules/php/symfony.md`
 - Convenciones PHPUnit/testing → `rules/php/testing.md`
 - Checklist de migraciones Doctrine + Messenger → `rules/php/messenger-migrations.md`
+- Doctrine (queries, N+1, EXPLAIN, procesos masivos, refactor de queries) → skill `symfony-doctrine`
+- Seguridad (voters, CSRF, firewalls, login) → skill `symfony-security`
+- Messenger (idempotencia, workers, failed messages) → skill `symfony-messenger`
 - Convenciones Twig/Stimulus/JS → `rules/frontend/twig-js.md`
 
 ---

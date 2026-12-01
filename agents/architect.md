@@ -42,12 +42,15 @@ briefs:
 # Ejemplo 2 — feature fullstack
 task: "Panel de favoritos en el perfil de usuario"
 briefs:
-  - agent: backend-expert
-    files: [src/Controller/FavoriteController.php, src/Entity/Favorite.php]
+  - agent: doctrine-expert
+    files: [src/Entity/Favorite.php, src/Repository/FavoriteRepository.php, migrations/]
     depends_on: []
+  - agent: backend-expert
+    files: [src/Controller/FavoriteController.php]
+    depends_on: [doctrine-expert]   # consume los métodos de repositorio
   - agent: frontend-expert
     files: [templates/profile/favorites.html.twig, assets/controllers/favorites_controller.js]
-    depends_on: []   # sin overlap de archivos con backend-expert → misma oleada
+    depends_on: []   # sin overlap de archivos con los demás → misma oleada que doctrine-expert
 
 # Ejemplo 3 — nunca esto
 briefs:

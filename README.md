@@ -1,6 +1,6 @@
 # claude-code-symfony-stack
 
-Configuración base de Claude Code para un tech lead fullstack en **Symfony 6.4/8 · PHP 8.3/8.4 · Twig · JavaScript** — Grupo de Expertos con 6 agentes, patrones de oleadas paralelas, y skills de Superpowers cableados.
+Configuración base de Claude Code para un tech lead fullstack en **Symfony 6.4/8 · PHP 8.3/8.4 · Twig · JavaScript** — Grupo de Expertos con 7 agentes, patrones de oleadas paralelas, y skills de Superpowers cableados.
 
 Setup multi-agente enfocado exclusivamente en el ámbito PHP.
 
@@ -12,7 +12,8 @@ tests/run.sh                       # tests del repo: guard de Bash, frontmatter,
 CLAUDE.md                          # instrucciones raíz — rol, reglas no negociables, ruteo de agentes
 agents/
 ├── architect.md                   # descomposición de tareas, diseño de sistema
-├── backend-expert.md              # Symfony/Doctrine/Security/Messenger
+├── backend-expert.md              # Symfony: controladores, servicios, Security, Messenger
+├── doctrine-expert.md             # Doctrine: entidades, repositorios, queries, migraciones, rendimiento
 ├── frontend-expert.md             # Twig/Stimulus/Turbo/JS/CSS
 ├── adversarial.md                 # ataque de diseño, OWASP, diagnóstico de solo lectura
 ├── validate.md                    # gate de type/lint/format/test (haiku)
@@ -27,6 +28,9 @@ skills/
 ├── parallel-executor/SKILL.md     # controlador de sprint en oleadas paralelas
 ├── symfony-debug/SKILL.md         # diagnóstico de la app real: logs, profiler, servicios, .env (Mate o bin/console)
 ├── symfony-upgrade/SKILL.md       # upgrade de Symfony: línea base, dry-run revisado, comparación antes/después
+├── symfony-security/SKILL.md      # voters, CSRF, firewalls, login, IDOR + checklist de revisión (6.4 vs 7.x/8.x)
+├── symfony-messenger/SKILL.md     # handlers async, idempotencia, reintentos, operación de workers y failed messages
+├── symfony-doctrine/SKILL.md      # queries, N+1, EXPLAIN, procesos masivos, refactor "mismos datos", migraciones (ORM 2.x vs 3.x)
 ├── ub-mode-php/SKILL.md           # principios Uncle Bob para PHP: make it work → make it right (CRAP, duplicación)
 ├── plain-language-explainer/SKILL.md  # explicar bugs/cambios en lenguaje no técnico (cliente, jefe, ticket)
 ├── stimulus/                      # ┐ Symfony UX — de Simon André (MIT), ver "Créditos"
@@ -106,7 +110,7 @@ vendor/bin/mate discover
 
 ## Notas
 
-- Los 6 agentes están recortados para este stack — 100% ámbito PHP/Symfony, sin agentes de otros dominios.
+- Los 7 agentes están recortados para este stack — 100% ámbito PHP/Symfony, sin agentes de otros dominios.
 - `parallel-executor` reemplaza `superpowers:subagent-driven-development` (que fuerza despacho secuencial) — dispara oleadas paralelas de agentes agrupadas por solapamiento de archivos.
 - Esfuerzo proporcional: preguntas y fixes de 1-2 archivos se resuelven directo; el equipo de agentes (`sprint-workflow`) entra solo en tareas complejas — 3+ archivos, backend + frontend, o decisiones de diseño.
 - Ver `CLAUDE.md` → sección "REGLAS NO NEGOCIABLES" para el criterio completo de esfuerzo proporcional, commits chicos por unidad verificable (push automático solo en `feature/*`), nunca commit directo en `main`/`master` y migraciones nunca automáticas fuera de local.
