@@ -1,6 +1,6 @@
 # claude-code-symfony-stack
 
-Configuración base de Claude Code para un tech lead fullstack en **Symfony 6.4/8 · PHP 8.3/8.4 · Twig · JavaScript** — Grupo de Expertos con 8 agentes, patrones de oleadas paralelas, y skills de Superpowers cableados.
+Configuración base de Claude Code para un tech lead fullstack en **Symfony 6.4/7.4/8 · PHP 8.3/8.4 · Twig · JavaScript** — Grupo de Expertos con 7 agentes, patrones de oleadas paralelas, y skills de Superpowers cableados.
 
 Setup multi-agente enfocado exclusivamente en el ámbito PHP.
 
@@ -14,16 +14,17 @@ agents/
 ├── architect.md                   # descomposición de tareas, diseño de sistema
 ├── backend-expert.md              # Symfony: controladores, servicios, Security, Messenger
 ├── doctrine-expert.md             # Doctrine: entidades, repositorios, queries, migraciones, rendimiento
-├── test-writer.md                 # test PHPUnit en rojo antes de implementar (solo tests/**)
+├── test-writer.md                 # test PHPUnit en rojo separado (permisos, contratos, refactors)
 ├── frontend-expert.md             # Twig/Stimulus/Turbo/JS/CSS
 ├── adversarial.md                 # ataque de diseño, OWASP, diagnóstico de solo lectura
-├── validate.md                    # gate de type/lint/format/test (haiku)
-└── drafter.md                     # implementador de respaldo TDD (haiku)
+├── validate.md                    # gate de type/lint/format/test al cierre (haiku)
+└── README.md                      # roster y por qué cada agente usa su modelo
 rules/
 ├── hooks.md                       # hooks, higiene de CLAUDE.md, automatización headless
 ├── php/symfony.md                 # convenciones Symfony/Doctrine + estilo de código PHP
 ├── php/testing.md                 # convenciones PHPUnit + mutation testing (Infection, modo PR-diff)
 ├── php/messenger-migrations.md    # checklist de migraciones Doctrine + Messenger
+├── php/design.md                  # olores de diseño que revisa adversarial
 └── frontend/twig-js.md            # convenciones Twig/Stimulus (lazy)/Turbo/Live & Twig Components
 skills/
 ├── parallel-executor/SKILL.md     # controlador de sprint en oleadas paralelas
@@ -111,7 +112,7 @@ vendor/bin/mate discover
 
 ## Notas
 
-- Los 8 agentes están recortados para este stack — 100% ámbito PHP/Symfony, sin agentes de otros dominios.
+- Los 7 agentes están recortados para este stack — 100% ámbito PHP/Symfony, sin agentes de otros dominios.
 - `parallel-executor` reemplaza `superpowers:subagent-driven-development` (que fuerza despacho secuencial) — dispara oleadas paralelas de agentes agrupadas por solapamiento de archivos.
 - Esfuerzo proporcional: preguntas y fixes de 1-2 archivos se resuelven directo; el equipo de agentes (`sprint-workflow`) entra solo en tareas complejas — 3+ archivos, backend + frontend, o decisiones de diseño.
 - Ver `CLAUDE.md` → sección "REGLAS NO NEGOCIABLES" para el criterio completo de esfuerzo proporcional, commits chicos por unidad verificable (push automático solo en `feature/*`), nunca commit directo en `main`/`master` y migraciones nunca automáticas fuera de local.
