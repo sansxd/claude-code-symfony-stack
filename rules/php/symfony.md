@@ -1,13 +1,11 @@
 ---
 paths:
-  - "src/Controller/**"
-  - "src/Entity/**"
-  - "src/Service/**"
-  - "src/Repository/**"
-  - "migrations/**"
+  - "**/src/**/*.php"
+  - "**/migrations/**"
+  - "**/config/**/*.yaml"
 ---
 
-# Convenciones Symfony 6.4/8 · PHP 8.3/8.4 · Doctrine
+# Convenciones Symfony 6.4/7.4/8 · PHP 8.3/8.4 · Doctrine
 
 **Alcance de la regla:** se carga bajo demanda al tocar `src/Controller/**`, `src/Entity/**`, `src/Service/**`, `src/Repository/**`, `migrations/**`.
 
@@ -19,18 +17,18 @@ composer show symfony/framework-bundle | grep versions
 php -v
 ```
 
-Este repo de agentes soporta **dos líneas de Symfony simultáneamente**:
+Este repo de agentes soporta **tres líneas de Symfony simultáneamente**:
 
-| | Symfony 6.4 (LTS) | Symfony 8.x |
-|---|---|---|
-| PHP mínimo | 8.1 (proyecto usa 8.3) | **8.4 obligatorio** |
-| Deprecaciones de 7.x | presentes, aún funcionan | **eliminadas** — código que dependía de ellas rompe |
-| Componentes nuevos | — | `JsonStreamer`, `JsonPath`, `ObjectMapper` |
-| Seguridad por defecto | configuración estándar 6.4 | defaults más estrictos ("secure by default") |
+| | Symfony 6.4 (LTS) | Symfony 7.4 (LTS) | Symfony 8.x |
+|---|---|---|---|
+| PHP mínimo | 8.1 (proyecto usa 8.3) | 8.2 | **8.4 obligatorio** |
+| Deprecaciones de 7.x | presentes, aún funcionan | presentes, aún funcionan (avisan) | **eliminadas** — código que dependía de ellas rompe |
+| `JsonStreamer`, `JsonPath`, `ObjectMapper` (desde 7.3) | no existen | disponibles | disponibles |
+| Seguridad por defecto | configuración estándar 6.4 | configuración estándar 7.x | defaults más estrictos ("secure by default") |
 
 **Regla dura:** si `composer.json` fija `symfony/framework-bundle: "8.*"` pero el entorno corre PHP 8.3, es un error de configuración del proyecto, no algo que se deba silenciar — repórtalo antes de continuar, no lo evadas bajando la versión de Symfony por tu cuenta.
 
-Nunca asumas features de Symfony 8 (`ObjectMapper`, `JsonStreamer`, `JsonPath`) en un proyecto 6.4 — no existen ahí. Nunca reintroduzcas un patrón deprecado de 7.x en un proyecto 8.x — ya fue removido.
+Nunca asumas features de 7.x/8 (`ObjectMapper`, `JsonStreamer`, `JsonPath`, nuevas desde 7.3) en un proyecto 6.4 — no existen ahí. En 7.4, que un patrón esté deprecado no lo rompe todavía, pero no escribas código nuevo con él: rompe al subir a 8. Nunca reintroduzcas un patrón deprecado de 7.x en un proyecto 8.x — ya fue removido.
 
 ## Migración 6.4 → 8.x — Rector
 Cuando el usuario pida subir un proyecto de Symfony 6.4 a 8.x, usa Rector antes de tocar código a mano — detecta y reescribe automáticamente los patrones que dependen de algo removido, en vez de que aparezcan como errores en producción:
@@ -42,7 +40,7 @@ vendor/bin/rector process              # aplica tras revisar
 ```
 
 - Usa el set `SymfonyLevelSetList::UP_TO_SYMFONY_64` como punto de partida y súbelo por versiones — nunca saltes directo a un set de Symfony 8 desde 6.4 sin pasar por los intermedios.
-- Corre `composer require symfony/symfony ^8.0` recién después de que Rector deje de proponer cambios, no antes — aplicar Rector sobre una versión que aún no está instalada produce diffs incorrectos.
+- Sube las constraints (`symfony/*` y `extra.symfony.require`) siguiendo el skill `symfony-upgrade` §3 recién después de que Rector deje de proponer cambios, no antes — aplicar Rector sobre una versión que aún no está instalada produce diffs incorrectos.
 - El diff de Rector se revisa igual que cualquier otro cambio — no lo comitees sin que `adversarial` lo audite ni sin correr la suite de tests completa después.
 
 ## Atributos, no anotaciones

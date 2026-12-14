@@ -1,6 +1,8 @@
 ---
 paths:
-  - "tests/**"
+  - "**/tests/**"
+  - "**/phpunit.dist.xml"
+  - "**/phpunit.xml.dist"
 ---
 
 # Convenciones de Testing — PHPUnit / Symfony
@@ -25,16 +27,23 @@ Cada archivo de test tiene una clase con nombre único en todo el proyecto — P
 - Unit tests (`TestCase` simple): mockea dependencias con `createMock()`.
 - Tests funcionales (`WebTestCase`): usa una base de datos real de test (`APP_ENV=test`), nunca mockees el `EntityManager` — un mock que pasa puede ocultar una migración rota que solo aparece contra una base real.
 
+## Fronteras externas — dobles nativos de Symfony
+- **Hora:** inyectar `Psr\Clock\ClockInterface` (nunca `new \DateTimeImmutable()` en lógica testeable); en el test `new MockClock('2026-01-01 00:00')` y `$clock->modify('+31 days')`.
+- **HTTP a terceros:** `MockHttpClient` con `MockResponse` (cuerpo, `http_code`); permite afirmar sobre el request enviado.
+- **Messenger:** en `config/packages/test/messenger.yaml` el transport como `'in-memory://'`, y `self::getContainer()->get('messenger.transport.<nombre>')->getSent()` para afirmar qué se despachó sin consumirlo.
+
 ## Cobertura de rutas sensibles
 Toda ruta protegida por un Voter o `#[IsGranted]` tiene al menos un test que confirma el 403 para un usuario sin permiso, no solo el 200 para el usuario correcto.
 
 ## Mutation testing — Infection en modo PR-diff
 Coverage mide qué líneas se ejecutan, no si el test afirma algo real sobre su comportamiento. Infection inyecta bugs deliberados ("mutantes") en el código y corre la suite contra cada uno — si ningún test falla, el mutante "escapó" y ese código está cubierto en apariencia pero no verificado.
 
+**Cuándo usarlo:** solo si el proyecto ya lo tiene (`infection/infection` en `composer.json` o un `infection.json5`). Si no lo tiene, no instalarlo ni proponerlo: agregarlo a un proyecto requiere un ticket propio.
+
 **Nunca correr full-project en cada push** — es lento (horas en un codebase grande). El modo diff solo muta el código fuente que cambió en el PR respecto a la rama base:
 
 ```bash
-composer require --dev infection/infection
+composer require --dev infection/infection   # solo dentro del ticket que lo agrega al proyecto
 ```
 
 ```bash

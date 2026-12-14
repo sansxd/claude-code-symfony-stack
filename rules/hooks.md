@@ -36,8 +36,16 @@ Filtra con `grep -E "(ERROR|error|WARNING|FAIL)" | head -200` antes de que Claud
 ### Patrón de auto-fix en pre-push
 Si el hook de pre-push falla en PHP-CS-Fixer/PHPStan:
 
-1. `vendor/bin/php-cs-fixer fix && vendor/bin/phpstan analyse`
-2. Re-stage los cambios de formato: `git add .`
+1. Corre el fixer y PHPStan solo sobre los `.php` de la rama (mismo criterio que `validate`):
+   ```bash
+   S=$( [ -d .claude/scripts ] && echo .claude/scripts || echo ~/.claude/scripts )
+   FILES=$(git diff --name-only --diff-filter=d "$("$S"/base-ref.sh)" -- '*.php')
+   printf '%s\n' "$FILES" | grep . | xargs -r vendor/bin/php-cs-fixer fix --path-mode=intersection \
+         --config="$(ls .php-cs-fixer.php .php-cs-fixer.dist.php 2>/dev/null | head -1)"
+   printf '%s\n' "$FILES" | grep . | xargs -r timeout 580 vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+   ```
+   Si el hook falla por archivos que la rama no tocó, avisa en vez de reformatearlos: eso es deuda previa y va en su propia tarea.
+2. Re-stage solo los archivos que modificó el fixer (los que lista su salida), nunca `git add .` — así no se cuelan archivos sin trackear ni cambios a medio hacer
 3. Comitea el fix de formato como commit separado
 4. Reintenta `git push`
 
