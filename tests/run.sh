@@ -5,9 +5,11 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 fail=0
 
+# el guard mira la rama del cwd: se corre desde un directorio sin git para que el resultado no dependa de la rama actual
+neutral=$(mktemp -d); trap 'rmdir "$neutral"' EXIT
 # pre-bash-guard: cada línea es "<allow|deny>\t<comando>"
 while IFS=$'\t' read -r exp cmd; do
-  got=$(jq -n --arg c "$cmd" '{tool_input:{command:$c}}' | hooks/pre-bash-guard.sh | jq -r '.hookSpecificOutput.permissionDecision // "allow"')
+  got=$(jq -n --arg c "$cmd" --arg d "$neutral" '{tool_input:{command:$c}, cwd:$d}' | hooks/pre-bash-guard.sh | jq -r '.hookSpecificOutput.permissionDecision // "allow"')
   [ "$got" = "$exp" ] || { echo "❌ pre-bash-guard: esperaba $exp, obtuvo $got — $cmd"; fail=1; }
 done < tests/pre-bash-guard.cases
 
