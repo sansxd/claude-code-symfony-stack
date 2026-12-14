@@ -13,6 +13,7 @@ done < tests/pre-bash-guard.cases
 
 # frontmatter: name + description en cada agente y SKILL.md; name igual al archivo/carpeta
 for f in agents/*.md skills/*/SKILL.md; do
+  [ "$(basename "$f")" = README.md ] && continue   # roster, no es un agente
   fm=$(awk 'NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} NR>1{print}' "$f")
   name=$(sed -n 's/^name:[[:space:]]*//p' <<<"$fm" | tr -d "\"'")
   case "$f" in agents/*) want=$(basename "$f" .md) ;; *) want=$(basename "$(dirname "$f")") ;; esac
