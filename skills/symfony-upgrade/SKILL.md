@@ -1,6 +1,6 @@
 ---
 name: symfony-upgrade
-description: "Subir la versión de Symfony de un proyecto (minor 8.0→8.1, o major 6.4→7.x/8.x), o corregir advisories de composer audit que exigen subir Symfony. Úsalo cuando el usuario diga 'actualiza Symfony', 'sube a 8.1', 'arregla las vulnerabilidades de composer audit' o similar. Flujo con línea base, dry-run revisado, comparación antes/después y un solo commit (excepción a la regla 3: el upgrade es una unidad atómica)."
+description: "Subir la versión de Symfony de un proyecto (minor 8.0→8.1, o major 6.4→7.x/8.x), o corregir advisories de composer audit que exigen subir Symfony. Úsalo cuando el usuario diga 'actualiza Symfony', 'sube a 8.1', 'arregla las vulnerabilidades de composer audit' o similar. Flujo con línea base, dry-run revisado, comparación antes/después y commit único."
 ---
 
 # Upgrade de Symfony — línea base, dry-run, comparar
@@ -10,7 +10,7 @@ Objetivo: que el upgrade sea verificable. Todo se mide **antes y después**; si 
 ## 0. Precondiciones
 - Working tree limpio (`git status --short` vacío) y rama base al día (`develop` o la que use el proyecto).
 - Detecta versión actual: `jq -r '.packages[]|select(.name=="symfony/framework-bundle")|.version' composer.lock`.
-- **Major (ej. 6.4 → 7/8):** antes de tocar constraints, deja la app sin deprecations (`php bin/phpunit --display-deprecations`) y corre Rector con los sets de Symfony en `--dry-run` (ver `rules/php/symfony.md`, sección Rector). Recién después sigue con el paso 1.
+- **Major (ej. 6.4 → 7/8):** antes de tocar constraints, deja la app sin deprecations (`timeout 580 php -d memory_limit=1G bin/phpunit --display-deprecations`) y corre Rector con los sets de Symfony en `--dry-run` (ver `rules/php/symfony.md`, sección Rector). Recién después sigue con el paso 1.
 - **Minor (ej. 8.0 → 8.1):** sigue directo.
 
 ## 1. Rama
@@ -20,8 +20,8 @@ Objetivo: que el upgrade sea verificable. Todo se mide **antes y después**; si 
 Corre en paralelo y guarda la salida:
 ```bash
 composer audit                                   # advisories actuales
-php bin/phpunit --colors=never                   # conteo de tests/notices
-vendor/bin/phpstan analyse --no-progress --error-format=raw --memory-limit=2G
+timeout 580 php -d memory_limit=1G bin/phpunit --colors=never                   # conteo de tests/notices
+timeout 580 vendor/bin/phpstan analyse --no-progress --error-format=raw --memory-limit=2G
 ```
 Si el proyecto no tiene PHPStan o tests, anótalo — se reporta como "sin red de seguridad".
 

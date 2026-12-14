@@ -7,8 +7,6 @@ description: "Controlador de sprint en oleadas paralelas — reemplazo de superp
 
 Reemplazo de `superpowers:subagent-driven-development` para el stack Symfony/PHP/Twig/JS. Reutiliza el mismo formato de task-brief/ledger, solo cambia el controlador secuencial por uno de oleadas paralelas.
 
-**Causa raíz corregida:** la regla de SDD "Nunca despachar múltiples subagentes de implementación en paralelo" forzaba ejecución secuencial sin importar la independencia real de las tareas.
-
 ---
 
 ## FASE 0 — Análisis de oleadas (antes de disparar cualquier agente)
@@ -70,11 +68,10 @@ Cada implementador recibe:
 | Controladores, servicios, Security, Messenger, consola | `backend-expert` |
 | Entidades, repositorios, queries Doctrine ORM/DBAL, migraciones | `doctrine-expert` |
 | Twig, Stimulus/Turbo, Webpack Encore/AssetMapper, JS/CSS | `frontend-expert` |
-| Test PHPUnit en rojo antes de implementar (en sprints o si el usuario confirmó tests) | `test-writer` |
-| Archivo nuevo sin dueño de dominio exacto (script, DTO puro, fixture) | `drafter` |
-| Sin match exacto | `drafter` |
+| Test PHPUnit en rojo separado, solo si la tarea toca permisos o seguridad, cambia un contrato público (endpoint, API, comando, mensaje) o es un refactor que debe dar los mismos resultados | `test-writer` |
+| Sin match exacto (script, DTO puro, fixture, utilidad) | el más cercano: `backend-expert` (PHP) o `frontend-expert` (Twig/JS) |
 
-Si la tarea tiene un test en rojo de `test-writer`, despáchalo **antes** y pásale al implementador la ruta del test comiteado: su trabajo es ponerlo en verde sin cambiar su intención.
+En el resto de tareas el implementador escribe su propio test en rojo (lo comitea antes de la implementación). Si la tarea tiene un test en rojo de `test-writer`, despáchalo **antes** y pásale al implementador la ruta del test comiteado: su trabajo es ponerlo en verde sin cambiar su intención.
 
 **Nunca uses `general-purpose` como implementador.**
 
@@ -89,7 +86,11 @@ Espera a que los N implementadores retornen. Para cada tarea, maneja según el e
 | `NEEDS_CONTEXT` | Responde inline, redespacha ese agente individual. Los demás slots siguen a la oleada de revisores sin esperar. |
 | `BLOCKED` | Muestra el bloqueo específico al usuario de inmediato. Los demás slots continúan. Redespacha tras resolver. |
 
-### Paso 5 — Generar paquetes de revisión (por tarea, independientemente)
+### Paso 5 — Decidir qué tareas se revisan ahora
+
+Revisión `adversarial` por tarea solo si la tarea toca seguridad (autenticación, voters/permisos, SQL/DQL, CSRF, secretos) o migraciones, o una tarea de una oleada siguiente construye sobre su código (un error ahí se propaga). El resto se marca `completa (revisión diferida a final)` en el ledger y su código lo revisa la Fase 3. Por qué: la revisión final ya ve todo el diff de la rama; revisar además cada tarea con Opus duplica el costo sin encontrar más.
+
+Para las tareas que sí se revisan, genera el paquete:
 
 ```bash
 git diff <sha-base-tarea-N>..<sha-head-tarea-N> > .superpowers/sdd/review-<base>..<head>.diff
@@ -108,7 +109,7 @@ Cada revisor (`subagent_type: adversarial`) recibe: ruta del task-brief, ruta de
 | Veredicto | Acción |
 |---|---|
 | `APPROVED` | Marca la tarea completa en el ledger de progreso. Listo. |
-| Hallazgos Critical o Important | Despacha un agente de fix para esa tarea (misma tabla de ruteo). Re-revisa tras el fix. Las tareas ya APPROVED de la misma oleada no se bloquean — no las retengas. |
+| Hallazgos Critical o Important | Si el fix es chico y acotado (pocas líneas, sin cambio de diseño), aplícalo tú directamente, sin despachar agente. Si no, despacha un agente de fix (misma tabla de ruteo). Re-revisa solo si era `Critical` o el fix cambia el diseño; si no, el fix entra en la revisión final. Las tareas ya APPROVED de la misma oleada no se bloquean — no las retengas. |
 | Solo hallazgos Minor | Anótalo en el ledger. Marca completa. Márcalo para la revisión final de toda la rama. |
 
 ### Paso 8 — Actualizar el ledger de progreso
@@ -122,7 +123,7 @@ Tarea N: completa (commits <base>..<head>, revisión APPROVED — <resumen de un
 
 ## FASE 2 — Siguiente oleada
 
-Una vez que **todas las tareas de la Oleada N** llegan a estado APPROVED, dispara la Oleada N+1 siguiendo exactamente los pasos de la Fase 1.
+Una vez que **todas las tareas de la Oleada N** están APPROVED o completas con revisión diferida, dispara la Oleada N+1 siguiendo exactamente los pasos de la Fase 1.
 
 Secuencial **entre** oleadas. Paralelo **dentro** de cada oleada.
 
@@ -134,16 +135,17 @@ Si la Oleada N tiene una tarea atascada en NEEDS_CONTEXT o esperando al usuario 
 
 Tras completar todas las oleadas:
 
-1. Obtén el merge-base: `git merge-base main HEAD` → `MERGE_BASE`
+1. Obtén la base de la rama (la misma que usa `validate`; elige entre develop/main/master): `S=$( [ -d .claude/scripts ] && echo .claude/scripts || echo ~/.claude/scripts ); MERGE_BASE=$("$S"/base-ref.sh)`
 2. Genera el diff completo de la rama: `git diff $MERGE_BASE HEAD > .superpowers/sdd/review-final.diff`
 3. Despacha `adversarial` con el archivo de diff. Prompt: "Revisión final de rama. Emite veredicto: MERGE-READY o NEEDS-FIX con hallazgos específicos."
 4. Si NEEDS-FIX: despacha un agente de fix con la lista completa de hallazgos, luego re-revisa.
-5. Agrega al ledger:
+5. Despacha `validate` una vez sobre la rama. Es el único `validate` del sprint; los commits de cada tarea solo exigen sus tests en verde.
+6. Agrega al ledger:
    ```
    Revisión final: MERGE-READY (commits <base>..<head>; N tests pasan)
    ESTADO DEL SPRINT: MERGE-READY
    ```
-6. Invoca `superpowers:finishing-a-development-branch`.
+7. Invoca `superpowers:finishing-a-development-branch`.
 
 ---
 
@@ -157,7 +159,7 @@ Imprime el **árbol completo** antes de la primera oleada (muestra el plan) y al
 
 ```
 # Sprint <nombre>
-# Rama: feat/<slug>
+# Rama: feature/<slug>
 # Base: <SHA>
 Oleada 1: Tareas [1, 3]
 Oleada 2: Tareas [2, 4, 5]
@@ -171,21 +173,10 @@ ESTADO DEL SPRINT: MERGE-READY
 
 ---
 
-## Señales de alerta — detente y relee este archivo si notas:
+## Señales de que el análisis de oleadas falló
 
-- Estás por despachar implementadores de uno en uno → **DETENTE. Agrupa la oleada. Dispara todos a la vez.**
-- Estás esperando que la Tarea 1 termine antes de empezar la Tarea 2 → **DETENTE. Revisa si comparten archivos. Si no, misma oleada.**
-- Estás usando `general-purpose` como implementador → **DETENTE. Usa la tabla de ruteo de arriba.**
-- El revisor de la Tarea 1 bloquea al implementador de la Tarea 2 cuando tocan archivos distintos → **DETENTE. Dispara ambos en paralelo.**
-- 3+ tareas tardando mucho más de lo esperado → el análisis de oleadas estuvo mal. Revisa el solapamiento de archivos otra vez.
-
----
-
-## Diferencia clave vs secuencial (antiguo)
-
-| Secuencial (antiguo) | parallel-executor (este) |
-|---|---|
-| Un implementador a la vez | Todos los implementadores independientes en un mensaje |
-| Un revisor a la vez | Todos los revisores en un mensaje |
-| Una tarea bloqueada congela el sprint | Una tarea bloqueada solo pausa su propio slot |
-| Regla dura "Nunca paralelizar" | Paralelo es lo normal |
+- Vas a despachar implementadores de a uno: agrupa los de la oleada en un solo mensaje.
+- Esperas que la Tarea 1 termine para empezar la 2: si no comparten archivos ni hay `prerequisite`, van en la misma oleada.
+- Vas a usar `general-purpose` como implementador: usa la tabla de ruteo de arriba.
+- El revisor de la Tarea 1 frena al implementador de la Tarea 2 con archivos distintos: dispáralos en paralelo.
+- 3+ tareas tardan mucho más de lo esperado: revisa otra vez el solapamiento de archivos.

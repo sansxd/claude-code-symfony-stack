@@ -26,6 +26,7 @@ tools=""
 [ -x vendor/bin/php-cs-fixer ] && tools+=" php-cs-fixer"
 [ -x vendor/bin/phpunit ] || [ -x bin/phpunit ] && tools+=" phpunit"
 [ -x vendor/bin/rector ] && tools+=" rector"
+[ -x vendor/bin/infection ] && tools+=" infection"
 [ -x vendor/bin/mate ] && tools+=" mate(skill symfony-debug)"
 [ -f compose.yaml ] || [ -f docker-compose.yml ] && tools+=" docker-compose"
 out+=$'\n'"- Herramientas:${tools:- ninguna}"
@@ -50,5 +51,9 @@ if [ -f composer.lock ] && command -v composer >/dev/null 2>&1; then
   fi
   [ -n "$audit" ] && out+=$'\n'"- $audit"
 fi
+
+# contexto por repo, mantenido por Claude fuera del repo (~/.claude/context/<repo>.md, por nombre del remoto origin)
+repo=$(basename -s .git "$(git remote get-url origin 2>/dev/null)" 2>/dev/null)
+[ -n "$repo" ] && [ -f "$HOME/.claude/context/$repo.md" ] && out+=$'\n\n'"$(cat "$HOME/.claude/context/$repo.md")"
 
 jq -n --arg c "$out" '{hookSpecificOutput: {hookEventName: "SessionStart", additionalContext: $c}}'

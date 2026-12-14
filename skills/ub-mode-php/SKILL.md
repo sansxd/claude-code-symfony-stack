@@ -25,6 +25,9 @@ Cada cambio sigue, en orden:
 
 * Una decisión vive en un solo lugar.
 * Entrega el cambio más chico que resuelve el problema.
+* Antes de escribir código, toma la primera opción que sirva, en este orden: reusar lo que el proyecto ya tiene → PHP/Symfony nativo (Validator, String, Clock, funciones `array_*`) → una dependencia ya presente en `composer.json` → el código mínimo propio.
+* Nunca agregues una dependencia (`composer require` / `npm install`) por algo que se resuelve en pocas líneas.
+* Si tomas un atajo a conciencia, márcalo con `// shortcut:` y explica en español el límite y cuándo mejorarlo (ej. `// shortcut: filtra en PHP; si supera ~1.000 registros, mover a DQL con paginación.`). Se listan con `grep -rn "shortcut:" src/`.
 
 ## Foundational Thinking
 
@@ -127,9 +130,10 @@ Un método complejo y sin tests dispara el puntaje; uno simple o bien cubierto q
 * `~/.claude/scripts/jscpd-gate.sh` escanea todo `src/` con jscpd y reporta solo los clones que tocan líneas de la rama. `validate` lo corre como aviso; acá se trata como tarea.
 * jscpd detecta clones por tokens, no similitud estructural como `dryer`: elimina los que sean la misma decisión repetida (regla "una decisión vive en un solo lugar"). Duplicación accidental entre conceptos distintos (boilerplate de comandos, `use`) puede quedarse.
 
-## Mutation testing (pospuesto)
+## Mutation testing (solo si el proyecto ya tiene Infection)
 
-* Infection (equivalente a `mutator`) queda fuera por ahora: es lento y traerlo a un proyecto requiere un ticket propio. No instalarlo ni correrlo sin que el usuario lo pida.
+* Infection (equivalente a `mutator`): si el proyecto ya lo tiene instalado, córrelo sobre el diff de la rama (receta en `rules/php/testing.md`, con `timeout` según la regla 6) y trata los mutantes escapados como tarea.
+* Si el proyecto no lo tiene, no instalarlo ni proponerlo: es lento y traerlo a un proyecto requiere un ticket propio.
 
 ## Refactoring
 
@@ -146,5 +150,7 @@ Un método complejo y sin tests dispara el puntaje; uno simple o bien cubierto q
 
 ## Commit and Push
 
-* Commits y push según la regla 3 de `CLAUDE.md` (commits chicos por unidad verificable, push al final solo en `feature/*`).
+* Commitea seguido, en commits chicos y ordenados (regla 3 de `CLAUDE.md`).
+* Cada commit dice por qué, qué cambió y cómo se probó.
+* Push una sola vez, al final de la tarea, de la rama `feature/*`; nunca tras cada commit.
 * La promoción sigue el flujo propio del proyecto, nunca un PR ni un push a `main`/`master`. Si el proyecto define comandos propios de deploy o promoción (ej. `/deploy-dev`, `/deploy-qa`), se usan esos.

@@ -1,11 +1,9 @@
 ---
 paths:
-  - "migrations/**"
-  - "src/Message/**"
-  - "src/MessageHandler/**"
-  - "src/**/Message/**"
-  - "src/**/MessageHandler/**"
-  - "config/packages/messenger.yaml"
+  - "**/migrations/**"
+  - "**/src/**/Message/**"
+  - "**/src/**/MessageHandler/**"
+  - "**/config/packages/messenger.yaml"
 ---
 
 # Checklist de revisión — Migraciones Doctrine y Messenger

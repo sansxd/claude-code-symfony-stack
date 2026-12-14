@@ -20,6 +20,15 @@ state="$HOME/.claude/hooks/state"
 mkdir -p "$state"
 grep -qxF "$f" "$state/$sid.php-files" 2>/dev/null || echo "$f" >> "$state/$sid.php-files"
 
+# aviso de sentencias de debug olvidadas (dd, dump, var_dump, die, ray); ignora comentarios
+# y llamadas a métodos como Yaml::dump() o $x->dump()
+debug=$(grep -nE '(^|[^>:$[:alnum:]_])(dd|dump|var_dump|die|ray)[[:space:]]*\(' "$f" 2>/dev/null \
+  | grep -vE '^[0-9]+:[[:space:]]*(//|#|\*|/\*)' | grep -vE 'function[[:space:]]+(dd|dump|ray)' | head -5)
+if [ -n "$debug" ]; then
+  jq -n --arg f "$f" --arg m "$debug" '{hookSpecificOutput: {hookEventName: "PostToolUse",
+    additionalContext: ("Sentencias de debug en " + $f + " — quitarlas antes de comitear:\n" + $m)}}'
+fi
+
 cd "$root" || exit 0
 fixer=vendor/bin/php-cs-fixer
 [ -x "$fixer" ] || exit 0

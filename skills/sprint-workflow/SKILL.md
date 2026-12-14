@@ -9,23 +9,23 @@ Este skill aplica solo a tareas complejas (criterio en la regla 1 de `~/CLAUDE.m
 
 ## Agentes en paralelo — Grupo de Expertos
 
-- **Tamaño del equipo según la tarea:** tantos agentes como workstreams independientes haya — típico 3-5, máximo 8 simultáneos. No inventes workstreams para llegar a un número.
+- **Tamaño del equipo según la tarea:** tantos agentes como workstreams independientes haya — típico 3-5, máximo 5 simultáneos por oleada. No inventes workstreams para llegar a un número.
 - **Arranque del sprint:** `architect` descompone + `adversarial` ataca el diseño (en paralelo) antes de escribir código.
 - **Antes de cada despacho de oleada:** escanea todas las tareas restantes; si varias son independientes, se disparan en la misma oleada.
 
 ### Paralelizar vs secuencial
-- **Paralelizar:** diseño + implementación de módulos independientes | auditoría + test + lint | `adversarial` corre junto a cada sprint
+- **Paralelizar:** diseño + implementación de módulos independientes | auditoría + test + lint | `adversarial` ataca el diseño al arranque y revisa el diff final de la rama
 - **Secuencial cuando:** la Tarea B necesita el output de la Tarea A | dos agentes escriben el mismo archivo | refactors que tocan archivos compartidos (renombres, mover namespaces) — ahí usa secuencial o un worktree por agente
 
 ## Equipos estándar
 
-- **Nuevo endpoint API:** `architect` → `backend-expert` (+ `doctrine-expert` si necesita entidades o queries nuevas) + `adversarial` (paralelo) → `writing-plans` → `parallel-executor` → `validate` → commit
-- **Feature de frontend:** `frontend-expert` + `adversarial` (paralelo) → `writing-plans` → `parallel-executor` → `validate` → commit (evidencia visual la entrega `frontend-expert` mismo)
-- **Feature fullstack:** `frontend-expert` + `backend-expert` + `adversarial` (todos en paralelo, sin overlap de archivos) → `writing-plans` → `parallel-executor` → `validate` → commit
+- **Nuevo endpoint API:** `architect` → `backend-expert` (+ `doctrine-expert` si necesita entidades o queries nuevas) + `adversarial` (paralelo) → `writing-plans` → `parallel-executor` → `validate` al cierre
+- **Feature de frontend:** `frontend-expert` + `adversarial` (paralelo) → `writing-plans` → `parallel-executor` → `validate` al cierre (evidencia visual la entrega `frontend-expert` mismo)
+- **Feature fullstack:** `frontend-expert` + `backend-expert` + `adversarial` (todos en paralelo, sin overlap de archivos) → `writing-plans` → `parallel-executor` → `validate` al cierre
 - **Entidad Doctrine + migración:** `doctrine-expert` (entidad + migración) + `adversarial` (diseño, en paralelo) → `writing-plans` → `parallel-executor` → `validate`
-- **TDD en sprint (cualquier tarea con tests):** `test-writer` (test en rojo, comiteado y con el fallo verificado) → implementador de dominio (`backend-expert` / `doctrine-expert` / `drafter`) lo pone en verde → `adversarial` → `validate`. El brief del `architect` debe traer el contrato público (clase, firma, casos borde)
+- **TDD en sprint:** por defecto el implementador hace rojo → verde (test comiteado antes de la implementación). Solo si la tarea toca permisos o seguridad, cambia un contrato público (endpoint, API, comando, mensaje) o es un refactor que debe dar los mismos resultados: `test-writer` (test en rojo, comiteado y con el fallo verificado) → implementador de dominio (`backend-expert` / `doctrine-expert`) lo pone en verde → revisión por tarea solo según el paso 5 de `parallel-executor` (si no, entra en la revisión final) → `validate`. El brief del `architect` debe traer el contrato público (clase, firma, casos borde)
 - **Depurar test que falla (no obvio):** `adversarial` (diagnóstico de solo lectura) + `adversarial` (hipótesis ciega, en paralelo) → `validate` sobre el fix
-- **Archivo sin dueño exacto (script, DTO puro):** `drafter` (TDD) → `adversarial` → `validate`
+- **Archivo sin dueño exacto (script, DTO puro):** el experto más cercano (`backend-expert` para PHP, `frontend-expert` para Twig/JS), con TDD → revisión final de la rama → `validate`
 
 ## Patrón de oleada paralela — auditoría + cableado masivo
 
@@ -36,8 +36,8 @@ Oleada 1 (paralelo — N agentes adversarial en modo solo lectura):
     leer los N archivos → reporte de auditoría por archivo
     (listo para producción / necesita fix / necesita rediseño + conflictos de archivo)
 
-Oleada 2 (paralelo — N agentes test-writer):
-    tests en rojo para los N simultáneamente (un archivo de test cada uno, comiteados antes de implementar)
+Oleada 2 (opcional — solo si los N tocan permisos/contratos; si no, cada implementador escribe su test en la oleada 3):
+    N agentes test-writer en paralelo, un archivo de test cada uno, comiteados antes de implementar
 
 Oleada 3 (paralelo — N agentes del mismo grupo):
     implementar/corregir cada uno independientemente (solo archivos sin conflicto)
@@ -77,7 +77,7 @@ Las fases de Superpowers (clarificar → worktree → plan → dev con subagente
 
 ## Compromiso de estrategia de ejecución
 
-Cuando el usuario elige una estrategia de ejecución (subagentes-en-paralelo vs inline), comprométete con ella para todo el sprint. NUNCA cambies a mitad de sprint sin aprobación explícita del usuario. Si los subagentes causan prompts de permisos, corrige `~/.claude/settings.json` (asegura que `Bash(*)`, `Edit(*)`, `Write(*)` estén en `permissions.allow`) — no abandones la estrategia.
+Cuando el usuario elige una estrategia de ejecución (subagentes-en-paralelo vs inline), comprométete con ella para todo el sprint. NUNCA cambies a mitad de sprint sin aprobación explícita del usuario. Si los subagentes piden permisos, muestra al usuario el comando exacto que se bloqueó y propón la regla puntual que falta (ej. `Bash(vendor/bin/phpunit *)`); nunca comodines como `Bash(*)`, `Edit(*)` o `Write(*)`. Mientras se resuelve, no cambies de estrategia.
 
 ## Disciplina del ledger de progreso
 
@@ -85,7 +85,7 @@ Actualiza `.superpowers/sdd/progress.md` después de CADA tarea completada. La c
 
 ## Ruteo de modelo
 
-- **haiku** — leer / buscar / lint / format / build — 10× más barato (`validate`, `drafter`)
+- **haiku** — leer / buscar / lint / format / build — 10× más barato (`validate`)
 - **sonnet** — escribir / refactor multi-archivo (`backend-expert`, `doctrine-expert`, `frontend-expert`)
 - **opus** — diseño y revisión, donde un error se propaga o pasa sin detectar (`architect`, `adversarial`)
 
