@@ -108,6 +108,8 @@ throw new \InvalidArgumentException(sprintf(
 
 - **`return null;` vs `return;`:** en un método con tipo de retorno nullable usa `return null;` explícito; en un método `void` usa `return;` sin valor. No mezcles ambos estilos para la misma intención.
 
+- **Errores por excepción, no por `false`/`null`:** en código nuevo, un fallo (no encontrado cuando debería existir, input inválido, servicio externo caído) se lanza como excepción; no lo devuelvas como `false` o `null` para que el llamador adivine. `null` queda solo para "ausencia válida" (ej. `findOneBy()` sin resultado), declarada en el tipo de retorno.
+
 - **Métodos nuevos van al final de la clase:** al agregar un método a una clase PHP existente (repositorio, servicio, controlador, entidad, etc.), insértalo después del último método preexistente — nunca al principio del cuerpo de la clase.
 
 - **Excepciones siempre manejadas explícitamente:** ningún `catch` vacío ni que solo silencie el error. Si de verdad no hay nada que hacer con la excepción, relanza o al menos loguea — un catch vacío esconde fallos reales en producción.
