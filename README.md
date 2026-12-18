@@ -34,6 +34,8 @@ skills/
 ├── symfony-messenger/SKILL.md     # handlers async, idempotencia, reintentos, operación de workers y failed messages
 ├── symfony-doctrine/SKILL.md      # queries, N+1, EXPLAIN, procesos masivos, refactor "mismos datos", migraciones (ORM 2.x vs 3.x)
 ├── ub-mode-php/SKILL.md           # principios Uncle Bob para PHP: make it work → make it right (CRAP, duplicación)
+├── ub-mode-twig/SKILL.md          # partir plantillas Twig grandes o duplicadas
+├── legacy-mode-php/SKILL.md       # cambiar código legado sin romperlo: caracterización, seams, sprout/wrap, Tidy First
 ├── plain-language-explainer/SKILL.md  # explicar bugs/cambios en lenguaje no técnico (cliente, jefe, ticket)
 ├── stimulus/                      # ┐ Symfony UX — de Simon André (MIT), ver "Créditos"
 ├── live-component/                # │
