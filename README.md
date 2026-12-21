@@ -48,13 +48,14 @@ skills/
 hooks/
 ├── session-start.sh               # SessionStart: rama, commits, status, versión Symfony/PHP, herramientas, composer audit (1×/día)
 ├── pre-bash-guard.sh              # PreToolUse Bash: niega git push forzado (--force*, -f, +refspec) y bucles for destructivos
-├── post-edit.sh                   # PostToolUse: php-cs-fixer solo en archivos nuevos o que ya cumplían en HEAD
+├── post-edit.sh                   # PostToolUse: php-cs-fixer (y twig-cs-fixer/ESLint si existen) solo en archivos nuevos o que ya cumplían en HEAD
 └── stop-phpstan.sh                # Stop: PHPStan sobre los .php editados (respeta phpstan-baseline.neon)
 scripts/
 ├── base-ref.sh                    # commit desde donde nació la rama (merge-base más cercano develop/main/master)
 ├── changed-lines.sh               # líneas cambiadas vs la base (insumo de los gates)
 ├── crap-gate.sh                   # CRAP de los métodos cambiados — solo aviso en validate
-└── jscpd-gate.sh                  # clones que tocan líneas cambiadas — solo aviso en validate
+├── jscpd-gate.sh                  # clones que tocan líneas cambiadas — solo aviso en validate
+└── front-lint-gate.sh             # twig-cs-fixer/ESLint en líneas cambiadas de .twig/.js — solo aviso en validate
 settings/
 └── hooks.json                     # bloque `hooks` para fusionar en ~/.claude/settings.json
 ```

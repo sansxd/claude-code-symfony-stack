@@ -10,7 +10,7 @@ El hook `SessionStart` (`~/.claude/hooks/session-start.sh`) ya inyecta rama, úl
 Si el repo tiene contexto propio en `~/.claude/context/<repo>.md` (por nombre del remoto `origin`), el mismo hook lo agrega. Claude lo mantiene: cuando en una sesión aparece algo durable del proyecto (convención, ruta crítica, flujo, trampa), actualizar ese archivo, no el repo.
 No se corre la suite completa en una rama feature: nace de un tag que ya la pasó. Durante el trabajo, solo los tests propios (`--filter`); al cierre, `validate` corre la suite acotada a la rama. La completa la corre el flujo de promoción del proyecto (p. ej. su comando de deploy a QA).
 
-Hooks activos: `post-edit.sh` (php-cs-fixer solo en archivos nuevos o que ya cumplían el estándar) y `stop-phpstan.sh` (PHPStan sobre los `.php` editados al terminar el turno; respeta `phpstan-baseline.neon`).
+Hooks activos: `post-edit.sh` (php-cs-fixer, y twig-cs-fixer/ESLint si el proyecto los tiene, solo en archivos nuevos o que ya cumplían el estándar) y `stop-phpstan.sh` (PHPStan sobre los `.php` editados al terminar el turno; respeta `phpstan-baseline.neon`).
 
 ---
 
