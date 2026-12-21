@@ -13,6 +13,26 @@ while IFS=$'\t' read -r exp cmd; do
   [ "$got" = "$exp" ] || { echo "❌ pre-bash-guard: esperaba $exp, obtuvo $got — $cmd"; fail=1; }
 done < tests/pre-bash-guard.cases
 
+# excepción de push a main: solo en repos de ~/.claude/hooks/push-main-allowed (HOME temporal)
+fake_home=$(mktemp -d); okrepo=$(mktemp -d); otherrepo=$(mktemp -d)
+mkdir -p "$fake_home/.claude/hooks"
+for r in "$okrepo" "$otherrepo"; do git -C "$r" init -q -b main; done
+printf '# comentario\n%s\n' "$okrepo" > "$fake_home/.claude/hooks/push-main-allowed"
+guard() { jq -n --arg c "$2" --arg d "$1" '{tool_input:{command:$c}, cwd:$d}' | HOME="$fake_home" hooks/pre-bash-guard.sh | jq -r '.hookSpecificOutput.permissionDecision // "allow"'; }
+while IFS='|' read -r exp where cmd; do
+  case $where in ok) d=$okrepo ;; other) d=$otherrepo ;; esac
+  got=$(guard "$d" "$cmd")
+  [ "$got" = "$exp" ] || { echo "❌ push-main-allowed: esperaba $exp, obtuvo $got — [$where] $cmd"; fail=1; }
+done <<'CASES'
+allow|ok|git push origin main
+allow|ok|git push
+deny|ok|git commit -m x
+deny|ok|git push -f origin main
+deny|other|git push origin main
+deny|other|git push
+CASES
+# los directorios temporales quedan en $TMPDIR (son chicos)
+
 # frontmatter: name + description en cada agente y SKILL.md; name igual al archivo/carpeta
 for f in agents/*.md skills/*/SKILL.md; do
   [ "$(basename "$f")" = README.md ] && continue   # roster, no es un agente
