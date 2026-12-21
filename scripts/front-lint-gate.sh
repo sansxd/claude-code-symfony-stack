@@ -46,7 +46,7 @@ if [ -n "$ESLINT" ]; then
     [ "$rc" -le 1 ] || { echo "❌ estilo front — ESLint falló (exit $rc), ver $OUT/eslint.log"; tail -5 "$OUT/eslint.log"; exit 1; }
     root=$(pwd)
     jq -r --arg root "$root/" '.[] | (.filePath | ltrimstr($root)) as $f | .messages[]
-      | [$f, (if .fatal then 0 else .line end), "eslint: \(.message) (\(.ruleId // "parse"))"] | @tsv' \
+      | [$f, (if .fatal then "0" else (.line | tostring) end), "eslint: \(.message) (\(.ruleId // "parse"))"] | join("\t")' \
       "$OUT/eslint.json" >> "$OUT/violations.tsv"
   fi
 fi

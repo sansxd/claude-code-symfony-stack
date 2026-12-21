@@ -41,12 +41,13 @@ npm run build                                 # build de assets, si el proyecto 
 "$S"/crap-gate.sh || true           # CRAP de los métodos cambiados — SOLO AVISO, nunca bloquea
 "$S"/jscpd-gate.sh || true         # clones que tocan líneas cambiadas — SOLO AVISO, nunca bloquea
 "$S"/front-lint-gate.sh || true     # twig-cs-fixer/ESLint en líneas cambiadas de .twig/.js — SOLO AVISO; se salta si el proyecto no los tiene
+"$S"/phpstan-strict-gate.sh || true  # PHPStan nivel 8 + opciones estrictas en líneas cambiadas de src/ — SOLO AVISO
 ```
 
-Los pasos CRAP, duplicación y estilo front van al final y **no bloquean**: si reportan algo, se informa como `⚠ CRAP — <lista>` / `⚠ duplicación — <lista>` / `⚠ estilo front — <lista>` y el gate termina en verde igual. Estilo front solo mira las líneas cambiadas, así que el legacy del resto del archivo no aparece. CRAP tarda ~1 min (tests relacionados con Xdebug en modo coverage); duplicación ~20 s.
+Los pasos CRAP, duplicación, estilo front y PHPStan estricto van al final y **no bloquean**: si reportan algo, se informa como `⚠ CRAP — <lista>` / `⚠ duplicación — <lista>` / `⚠ estilo front — <lista>` / `⚠ PHPStan estricto — <lista>` y el gate termina en verde igual. Estilo front y PHPStan estricto solo miran las líneas cambiadas, así que el legacy del resto del archivo no aparece; PHPStan estricto tarda ~25 s y usa su propia caché. CRAP tarda ~1 min (tests relacionados con Xdebug en modo coverage); duplicación ~20 s.
 
 ## 4 · CONTRATO DE ENTREGA
-Reporta un resumen de una línea por paso: `✅ paso` o `❌ paso — <primer error, archivo:línea>`. Se detiene en el primer `❌` y no continúa con los pasos siguientes — el experto correspondiente corrige antes de reintentar. Excepción: los pasos CRAP, duplicación y estilo front siempre se reportan como `⚠` (con su lista), nunca como `❌`.
+Reporta un resumen de una línea por paso: `✅ paso` o `❌ paso — <primer error, archivo:línea>`. Se detiene en el primer `❌` y no continúa con los pasos siguientes — el experto correspondiente corrige antes de reintentar. Excepción: los pasos CRAP, duplicación, estilo front y PHPStan estricto siempre se reportan como `⚠` (con su lista), nunca como `❌`.
 
 ## 5 · QUÉ VERIFICA EL SIGUIENTE AGENTE
 Este es el último gate antes del push; corre una vez por tarea o sprint, no por commit. Si todo pasa, el controlador (architect/parallel-executor) marca la tarea completa en el ledger.
