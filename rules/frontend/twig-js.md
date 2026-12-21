@@ -39,6 +39,7 @@ Symfony 6.4, 7.4 y 8 soportan tanto Webpack Encore como AssetMapper. **Confirma 
 - Errores de validación de formulario responden **422**, nunca 200 — un 200 con el form re-renderizado hace que Turbo lo trate como éxito y no actualice el DOM correctamente.
 
 ## Twig Component vs Live Component — criterio de decisión
+- **Antes de editar** un Live Component (`#[AsLiveComponent]`, `data-model`, `data-live-*`) o Turbo (`<turbo-frame>`, `<turbo-stream>`, `data-turbo-*`), invoca el skill `live-component` o `turbo`: sus gotchas (`LiveArg`, `initialFormData`, `emitUp`, frames y streams) viven ahí, no en esta regla.
 - **TwigComponent**: renderiza una sola vez en el servidor, sin re-render tras interacción del usuario. Úsalo para presentación estática (botones, cards, alerts, badges).
 - **LiveComponent**: re-renderiza vía AJAX cuando el usuario interactúa. Úsalo solo cuando el componente necesita reaccionar a cambios de datos o acciones — el costo de un roundtrip AJAX no se justifica para algo puramente visual.
 - No uses LiveComponent para interactividad puramente client-side (toggle de un menú, animación) — ahí Stimulus solo es más simple y no paga el costo de un roundtrip AJAX.
