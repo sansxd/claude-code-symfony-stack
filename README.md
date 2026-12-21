@@ -55,7 +55,8 @@ scripts/
 ├── changed-lines.sh               # líneas cambiadas vs la base (insumo de los gates)
 ├── crap-gate.sh                   # CRAP de los métodos cambiados — solo aviso en validate
 ├── jscpd-gate.sh                  # clones que tocan líneas cambiadas — solo aviso en validate
-└── front-lint-gate.sh             # twig-cs-fixer/ESLint en líneas cambiadas de .twig/.js — solo aviso en validate
+├── front-lint-gate.sh             # twig-cs-fixer/ESLint en líneas cambiadas de .twig/.js — solo aviso en validate
+└── phpstan-strict-gate.sh         # PHPStan nivel 8 + opciones estrictas en líneas cambiadas de src/ — solo aviso en validate
 settings/
 └── hooks.json                     # bloque `hooks` para fusionar en ~/.claude/settings.json
 ```
