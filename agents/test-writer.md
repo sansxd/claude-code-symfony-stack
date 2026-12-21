@@ -79,6 +79,8 @@ El implementador (`backend-expert`, `doctrine-expert`) pone el test en verde sin
 ## 6 · REGLAS PROPIAS
 - El test falla por la razón del contrato, no por un error de configuración.
 - Cubre el caso de error o denegado, no solo el camino feliz.
+- Matriz de voter: cada fila recorre un camino distinto del código. Si un rol se decide en un colaborador que el test reemplaza con un stub (resolver, repositorio), su fila repite la del stub: cúbrelo con un test de integración o no lo agregues.
+- Los casos especiales (borrador, recurso inactivo, soft-delete) se cruzan con todos los roles de la matriz, incluido el que debe quedar denegado.
 - Cada aserción afirma un comportamiento real; nada de `assertTrue(true)` disfrazado.
 - El nombre de la clase de test es único en el proyecto.
 - En tests funcionales no mockees el `EntityManager`: usa la BD real de test.
